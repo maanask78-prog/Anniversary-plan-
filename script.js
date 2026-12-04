@@ -1,734 +1,588 @@
 
-/* ==========================================
+/* =========================================
    LOVE & CARE
-   11TH ANNIVERSARY EDITION
-   COMPLETE JAVASCRIPT
-========================================== */
-
-/* ------------------------------------------
-   1. SETTINGS
------------------------------------------- */
+   11TH ANNIVERSARY WEBSITE
+========================================= */
 
 const HOST_PASSWORD = "Loveisextreme";
 const MOVIE_PASSWORD = "LOVE BURST";
 
-const clueCodes = [
-    "4827",
-    "9061",
-    "3158",
-    "7429",
-    "1684",
-    "5930",
-    "8271",
-    "4603",
-    "2195",
-    "6742",
-    "9381",
-    "2516",
-    "8054",
-    "3972"
+const cluePasswords = [
+  "4827", "9061", "3158", "7429",
+  "1684", "5930", "8271", "4603",
+  "2195", "6742", "9381", "2516",
+  "8054", "3972"
 ];
 
 const defaultLocations = [
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "Find your next clue at the place chosen by your host.",
-    "LOVE BURST"
+  "Near the place where shoes are kept.",
+  "Look where the family keeps its books.",
+  "Check near the dining table.",
+  "Look close to the place where we relax.",
+  "Find the next clue near a mirror.",
+  "Check the place where cups are kept.",
+  "Look near the television area.",
+  "Find the next clue near a family photo.",
+  "Check near the place where bags are kept.",
+  "Look where we keep stationery.",
+  "Find the next clue near a bedroom door.",
+  "Check near the place where snacks are kept.",
+  "Look near the place where we gather together.",
+  "Your final surprise is ready. Return to the tablet!"
 ];
 
-/* ------------------------------------------
-   2. APP STATE
------------------------------------------- */
+const captions = [
+  "Every little moment became a beautiful memory. ❤️",
+  "Three hearts. One beautiful family.",
+  "Surrounded by love, every single day.",
+  "Our family. Our happiness. Our forever.",
+  "The best memories are made together.",
+  "Eleven years of love and countless memories.",
+  "And our story continues..."
+];
 
-let locations = [...defaultLocations];
+const $ = id => document.getElementById(id);
+
+function show(element) {
+  if (element) element.classList.remove("hidden");
+}
+
+function hide(element) {
+  if (element) element.classList.add("hidden");
+}
+
+function setMessage(id, message) {
+  const element = $(id);
+  if (element) element.textContent = message;
+}
+
+/* =========================================
+   WELCOME
+========================================= */
+
+$("startExperience")?.addEventListener("click", () => {
+  $("journey")?.scrollIntoView({ behavior: "smooth" });
+});
+
+/* =========================================
+   TREASURE HUNT STORAGE
+========================================= */
+
+let locations = JSON.parse(
+  localStorage.getItem("lc_locations") || "null"
+) || [...defaultLocations];
 
 let accepted = JSON.parse(
-    localStorage.getItem("lc_accepted") || "[]"
+  localStorage.getItem("lc_accepted") || "[]"
 );
 
-let unlockedLocations = JSON.parse(
-    localStorage.getItem("lc_revealed") || "[]"
+let revealed = JSON.parse(
+  localStorage.getItem("lc_revealed") || "[]"
 );
 
 let selectedClue = null;
+
+function saveClueProgress() {
+  localStorage.setItem("lc_accepted", JSON.stringify(accepted));
+  localStorage.setItem("lc_revealed", JSON.stringify(revealed));
+  localStorage.setItem("lc_locations", JSON.stringify(locations));
+}
+
+function renderClues() {
+  const grid = $("clueGrid");
+  if (!grid) return;
+
+  grid.innerHTML = "";
+
+  for (let i = 0; i < 14; i++) {
+    const button = document.createElement("button");
+    button.textContent = `Clue ${i + 1}`;
+    button.type = "button";
+
+    if (revealed.includes(i)) {
+      button.textContent = `✓ Clue ${i + 1}`;
+    }
+
+    button.addEventListener("click", () => openClue(i));
+    grid.appendChild(button);
+  }
+}
+
+function openClue(index) {
+  selectedClue = index;
+
+  hide($("locationPanel"));
+
+  if (revealed.includes(index)) {
+    if (index === 13) {
+      show($("movieGate"));
+      $("movieGate").scrollIntoView({ behavior: "smooth" });
+    } else {
+      setMessage("locationMessage", locations[index]);
+      show($("locationPanel"));
+      $("locationPanel").scrollIntoView({ behavior: "smooth" });
+    }
+    return;
+  }
+
+  $("passwordTitle").textContent = `Enter Password for Clue ${index + 1}`;
+  $("cluePassword").value = "";
+  setMessage("passwordMessage", "");
+
+  show($("passwordPanel"));
+  $("passwordPanel").scrollIntoView({ behavior: "smooth" });
+}
+
+$("cluePasswordForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (selectedClue === null) return;
+
+  const entered = $("cluePassword").value.trim();
+
+  if (entered === cluePasswords[selectedClue]) {
+    if (!accepted.includes(selectedClue)) {
+      accepted.push(selectedClue);
+    }
+
+    saveClueProgress();
+
+    setMessage(
+      "passwordMessage",
+      "Correct password! Close this panel and tap the same clue number again."
+    );
+  } else {
+    setMessage("passwordMessage", "Pls try again");
+  }
+});
+
+$("closePassword")?.addEventListener("click", () => {
+  hide($("passwordPanel"));
+});
+
+$("backToClues")?.addEventListener("click", () => {
+  hide($("locationPanel"));
+  $("treasure")?.scrollIntoView({ behavior: "smooth" });
+});
+
+/* =========================================
+   MOVIE PASSWORD
+========================================= */
+
+$("moviePasswordForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+
+  const entered = $("moviePassword").value.trim();
+
+  if (entered.toUpperCase() === MOVIE_PASSWORD) {
+    hide($("movieGate"));
+    show($("movieSection"));
+
+    $("movieSection").scrollIntoView({ behavior: "smooth" });
+  } else {
+    setMessage("movieMessage", "Pls try again!");
+  }
+});
+
+/* =========================================
+   HOST LOGIN
+========================================= */
+
+$("openHostSetup")?.addEventListener("click", () => {
+  show($("hostLogin"));
+});
+
+$("closeHostLogin")?.addEventListener("click", () => {
+  hide($("hostLogin"));
+});
+
+$("hostLoginForm")?.addEventListener("submit", event => {
+  event.preventDefault();
+
+  if ($("hostPassword").value === HOST_PASSWORD) {
+    hide($("hostLogin"));
+    show($("hostPanel"));
+    renderHostSettings();
+  } else {
+    setMessage("hostLoginMessage", "Incorrect host password.");
+  }
+});
+
+$("closeHostPanel")?.addEventListener("click", () => {
+  hide($("hostPanel"));
+});
+
+function renderHostSettings() {
+  const container = $("hostClueSettings");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  locations.forEach((location, index) => {
+    const label = document.createElement("label");
+    label.textContent = `Clue ${index + 1} hiding place`;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.value = location;
+    input.dataset.index = index;
+
+    container.append(label, input);
+  });
+}
+
+$("saveLocations")?.addEventListener("click", () => {
+  document.querySelectorAll("#hostClueSettings input").forEach(input => {
+    locations[Number(input.dataset.index)] = input.value.trim();
+  });
+
+  saveClueProgress();
+  alert("Hiding places saved!");
+});
+
+/* =========================================
+   CERTIFICATE GENERATOR
+========================================= */
+
+document.querySelectorAll(".generateCertificate").forEach(button => {
+  button.addEventListener("click", () => {
+    const award = button.dataset.award;
+    const result = button.parentElement.querySelector(".certificateResult");
+
+    if (!result) return;
+
+    result.innerHTML = `
+      <div class="certificate">
+        <div class="certificate-border">
+          <p class="certificate-top">LOVE & CARE PRESENTS</p>
+          <div class="certificate-icon">🏆</div>
+          <h2>CERTIFICATE OF APPRECIATION</h2>
+          <p>This certificate is proudly presented with love for</p>
+          <h1>${escapeHTML(award)}</h1>
+          <p>
+            In celebration of 11 beautiful years of
+            love, teamwork, happiness and togetherness.
+          </p>
+          <h3>HAPPY 11TH ANNIVERSARY!</h3>
+          <p class="certificate-footer">With love, from your family ❤️</p>
+        </div>
+      </div>
+      <button type="button" class="printCertificate">🖨️ Print Certificate</button>
+    `;
+
+    result.querySelector(".printCertificate")
+      .addEventListener("click", () => {
+        const certificate = result.querySelector(".certificate");
+
+        const printWindow = window.open("", "_blank");
+
+        if (!printWindow) {
+          alert("Please allow pop-ups to print the certificate.");
+          return;
+        }
+
+        printWindow.document.write(`
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <title>${escapeHTML(award)}</title>
+            <style>
+              body {
+                font-family: Georgia, serif;
+                text-align: center;
+                padding: 25px;
+                color: #39213f;
+              }
+              .certificate {
+                border: 12px double #b78a48;
+                padding: 35px;
+                min-height: 430px;
+              }
+              h1 { color: #9862a3; font-size: 34px; }
+              h2 { color: #9a713d; }
+              .certificate-icon { font-size: 55px; }
+              @media print {
+                body { padding: 0; }
+              }
+            </style>
+          </head>
+          <body>
+            ${certificate.outerHTML}
+          </body>
+          </html>
+        `);
+
+        printWindow.document.close();
+        printWindow.focus();
+        printWindow.print();
+      });
+  });
+});
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[character]);
+}
+
+/* =========================================
+   FAMILY PHOTO UPLOAD
+========================================= */
+
 let photos = [];
 let currentPhoto = 0;
 let movieTimer = null;
+let moviePlaying = false;
 
-let audioContext = null;
-let musicPlaying = false;
-let musicTimer = null;
-let musicStep = 0;
+const photoUpload = $("photoUpload");
 
-/* ------------------------------------------
-   3. ELEMENTS
------------------------------------------- */
+photoUpload?.addEventListener("change", event => {
+  photos.forEach(photo => URL.revokeObjectURL(photo.url));
 
-const clueGrid = document.getElementById("clueGrid");
+  photos = Array.from(event.target.files)
+    .filter(file => file.type.startsWith("image/"))
+    .map(file => ({
+      file,
+      url: URL.createObjectURL(file)
+    }));
 
-const passwordPanel = document.getElementById("passwordPanel");
-const passwordTitle = document.getElementById("passwordTitle");
-const passwordDescription = document.getElementById("passwordDescription");
-const cluePassword = document.getElementById("cluePassword");
-const passwordMessage = document.getElementById("passwordMessage");
+  currentPhoto = 0;
 
-const locationPanel = document.getElementById("locationPanel");
-const locationMessage = document.getElementById("locationMessage");
+  renderPhotoOrder();
+  renderPhoto();
 
-const movieGate = document.getElementById("movieGate");
-const movieSection = document.getElementById("movieSection");
+  setMessage(
+    "uploadStatus",
+    `${photos.length} photos added. Arrange them from youngest to oldest below.`
+  );
+});
 
-const hostLogin = document.getElementById("hostLogin");
-const hostPanel = document.getElementById("hostPanel");
+function renderPhotoOrder() {
+  const container = $("photoOrder");
+  if (!container) return;
 
-const photoStage = document.getElementById("photoStage");
-const photoCounter = document.getElementById("photoCounter");
+  container.innerHTML = "";
 
-/* ------------------------------------------
-   4. SAVE DATA
------------------------------------------- */
+  photos.forEach((photo, index) => {
+    const row = document.createElement("div");
+    row.className = "photo-order-row";
 
-function saveProgress() {
-    localStorage.setItem(
-        "lc_accepted",
-        JSON.stringify(accepted)
-    );
+    const image = document.createElement("img");
+    image.src = photo.url;
+    image.alt = `Family photo ${index + 1}`;
+    image.style.width = "65px";
+    image.style.height = "65px";
+    image.style.objectFit = "cover";
+    image.style.borderRadius = "8px";
 
-    localStorage.setItem(
-        "lc_revealed",
-        JSON.stringify(unlockedLocations)
-    );
+    const label = document.createElement("span");
+    label.textContent = `Photo ${index + 1}`;
+
+    const up = document.createElement("button");
+    up.textContent = "↑";
+    up.disabled = index === 0;
+    up.type = "button";
+
+    const down = document.createElement("button");
+    down.textContent = "↓";
+    down.disabled = index === photos.length - 1;
+    down.type = "button";
+
+    up.addEventListener("click", () => movePhoto(index, -1));
+    down.addEventListener("click", () => movePhoto(index, 1));
+
+    row.append(image, label, up, down);
+    container.appendChild(row);
+  });
 }
 
-function saveLocations() {
-    localStorage.setItem(
-        "lc_locations",
-        JSON.stringify(locations)
-    );
+function movePhoto(index, direction) {
+  const next = index + direction;
+
+  if (next < 0 || next >= photos.length) return;
+
+  [photos[index], photos[next]] = [photos[next], photos[index]];
+
+  currentPhoto = Math.min(currentPhoto, photos.length - 1);
+
+  renderPhotoOrder();
+  renderPhoto();
 }
 
-/* ------------------------------------------
-   5. LOAD SAVED LOCATIONS
------------------------------------------- */
+function renderPhoto() {
+  const stage = $("photoStage");
 
-const savedLocations = localStorage.getItem("lc_locations");
+  if (!stage) return;
 
-if (savedLocations) {
-    try {
-        const parsed = JSON.parse(savedLocations);
+  if (!photos.length) {
+    stage.textContent = "Your family memories will appear here ❤️";
+    setMessage("photoCaption", "");
+    setMessage("photoCounter", "");
+    return;
+  }
 
-        if (
-            Array.isArray(parsed) &&
-            parsed.length === 14 &&
-            parsed.every(item => typeof item === "string")
-        ) {
-            locations = parsed;
-        }
-    } catch (error) {
-        console.error("Could not load saved locations.", error);
-    }
+  const photo = photos[currentPhoto];
+
+  const image = document.createElement("img");
+  image.src = photo.url;
+  image.alt = "Family memory";
+
+  stage.replaceChildren(image);
+
+  const caption = captions[currentPhoto % captions.length];
+
+  setMessage("photoCaption", caption);
+  setMessage(
+    "photoCounter",
+    `Photo ${currentPhoto + 1} of ${photos.length}`
+  );
 }
 
-/* ------------------------------------------
-   6. CREATE 14 CLUE CARDS
------------------------------------------- */
+$("nextPhoto")?.addEventListener("click", () => {
+  if (!photos.length) return;
 
-function createClues() {
-    clueGrid.innerHTML = "";
+  currentPhoto = (currentPhoto + 1) % photos.length;
+  renderPhoto();
+});
 
-    for (let i = 0; i < 14; i++) {
-        const card = document.createElement("button");
+$("previousPhoto")?.addEventListener("click", () => {
+  if (!photos.length) return;
 
-        card.type = "button";
-        card.className = "clue-card";
+  currentPhoto = (currentPhoto - 1 + photos.length) % photos.length;
+  renderPhoto();
+});
 
-        if (accepted.includes(i)) {
-            card.classList.add("completed");
-        }
+/* =========================================
+   AUDIO UPLOAD
+========================================= */
 
-        card.innerHTML = `
-            <span class="clue-number">${i + 1}</span>
-            <span class="clue-label">TAP TO OPEN</span>
-        `;
+const audioUpload = $("audioUpload");
+const movieAudio = $("movieAudio");
 
-        card.addEventListener("click", () => {
-            handleClueClick(i);
-        });
+audioUpload?.addEventListener("change", event => {
+  const file = event.target.files[0];
 
-        clueGrid.appendChild(card);
-    }
+  if (!file || !file.type.startsWith("audio/")) {
+    setMessage("audioStatus", "Please select a valid audio file.");
+    return;
+  }
+
+  if (movieAudio.dataset.objectUrl) {
+    URL.revokeObjectURL(movieAudio.dataset.objectUrl);
+  }
+
+  const url = URL.createObjectURL(file);
+  movieAudio.src = url;
+  movieAudio.dataset.objectUrl = url;
+
+  setMessage("audioStatus", `Audio selected: ${file.name}`);
+});
+
+/* =========================================
+   MOVIE PLAYER
+========================================= */
+
+function stopMovieTimer() {
+  if (movieTimer) {
+    clearInterval(movieTimer);
+    movieTimer = null;
+  }
 }
 
-/* ------------------------------------------
-   7. CLUE CLICK SYSTEM
------------------------------------------- */
+function endMovie() {
+  stopMovieTimer();
+  moviePlaying = false;
 
-function hideAllPanels() {
-    passwordPanel.classList.add("hidden");
-    locationPanel.classList.add("hidden");
-    movieGate.classList.add("hidden");
+  movieAudio.pause();
+  movieAudio.currentTime = 0;
+
+  hide($("movieOpening"));
+  show($("movieEnding"));
+
+  setMessage("photoCaption", "");
+  setMessage("photoCounter", "The end ❤️");
+
+  $("movieEnding")?.scrollIntoView({ behavior: "smooth" });
+
+  setTimeout(() => {
+    show($("lastGift"));
+    $("lastGift")?.scrollIntoView({ behavior: "smooth" });
+  }, 3500);
 }
 
-function handleClueClick(index) {
-    selectedClue = index;
+function playMovie() {
+  if (!photos.length) {
+    alert("Please upload your family photos first.");
+    return;
+  }
 
-    hideAllPanels();
+  if (!movieAudio.src) {
+    alert("Please select your Janam Janam audio file first.");
+    return;
+  }
 
-    if (unlockedLocations.includes(index)) {
-        revealLocation(index);
-        return;
-    }
+  if (moviePlaying) return;
 
-    if (accepted.includes(index)) {
-        showSecondTapMessage(index);
-        return;
-    }
+  if (currentPhoto >= photos.length - 1) {
+    currentPhoto = 0;
+  }
 
-    showPasswordPanel(index);
-}
+  moviePlaying = true;
 
-function showPasswordPanel(index) {
-    passwordTitle.textContent =
-        `ENTER CLUE ${index + 1} PASSWORD`;
+  hide($("movieOpening"));
+  hide($("movieEnding"));
+  hide($("lastGift"));
 
-    passwordDescription.textContent =
-        "Enter the password written on your physical clue card.";
+  renderPhoto();
 
-    cluePassword.value = "";
-    passwordMessage.textContent = "";
+  movieAudio.play().catch(() => {
+    alert("Tap Play Movie again to allow the audio to start.");
+    moviePlaying = false;
+  });
 
-    passwordPanel.classList.remove("hidden");
+  if (!moviePlaying) return;
 
-    passwordPanel.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
-
-    cluePassword.focus();
-}
-
-function showSecondTapMessage(index) {
-    if (index === 13) {
-        movieGate.classList.remove("hidden");
-
-        movieGate.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-
-        return;
-    }
-
-    revealLocation(index);
-}
-
-/* ------------------------------------------
-   8. CHECK CLUE PASSWORD
------------------------------------------- */
-
-document.getElementById("cluePasswordForm")
-    .addEventListener("submit", function(event) {
-
-        event.preventDefault();
-
-        if (selectedClue === null) return;
-
-        const entered = cluePassword.value.trim();
-
-        if (entered === clueCodes[selectedClue]) {
-
-            if (!accepted.includes(selectedClue)) {
-                accepted.push(selectedClue);
-            }
-
-            saveProgress();
-            createClues();
-
-            passwordMessage.textContent =
-                "✓ Correct password! Now tap the same clue number again.";
-
-            passwordMessage.style.color = "#00ffa6";
-
-        } else {
-
-            passwordMessage.textContent =
-                "❌ Pls try again!";
-
-            passwordMessage.style.color = "#ff3864";
-        }
-    });
-
-/* ------------------------------------------
-   9. REVEAL HIDING PLACE
------------------------------------------- */
-
-function revealLocation(index) {
-    hideAllPanels();
-
-    if (index === 13) {
-        movieGate.classList.remove("hidden");
-
-        movieGate.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-
-        return;
-    }
-
-    locationMessage.textContent =
-        locations[index] || "Your host has not entered this hiding place yet.";
-
-    locationPanel.classList.remove("hidden");
-
-    unlockedLocations.push(index);
-
-    saveProgress();
-    createClues();
-
-    locationPanel.scrollIntoView({
-        behavior: "smooth",
-        block: "center"
-    });
-}
-
-/* ------------------------------------------
-   10. CLOSE AND BACK BUTTONS
------------------------------------------- */
-
-document.getElementById("closePassword")
-    .addEventListener("click", () => {
-        passwordPanel.classList.add("hidden");
-        selectedClue = null;
-    });
-
-document.getElementById("backToClues")
-    .addEventListener("click", () => {
-        locationPanel.classList.add("hidden");
-
-        document.getElementById("treasureSection")
-            .scrollIntoView({ behavior: "smooth" });
-    });
-
-/* ------------------------------------------
-   11. MOVIE PASSWORD
------------------------------------------- */
-
-document.getElementById("moviePasswordForm")
-    .addEventListener("submit", function(event) {
-
-        event.preventDefault();
-
-        const entered = document
-            .getElementById("moviePassword")
-            .value
-            .trim();
-
-        if (entered.toUpperCase() === MOVIE_PASSWORD) {
-
-            movieGate.classList.add("hidden");
-            movieSection.classList.remove("hidden");
-
-            movieSection.scrollIntoView({
-                behavior: "smooth"
-            });
-
-            showPhoto();
-
-        } else {
-
-            document.getElementById("movieMessage").textContent =
-                "❌ Wrong password! Please try again.";
-        }
-    });
-
-/* ------------------------------------------
-   12. HOST LOGIN
------------------------------------------- */
-
-document.getElementById("openHostSetup")
-    .addEventListener("click", () => {
-
-        hostLogin.classList.remove("hidden");
-
-        hostLogin.scrollIntoView({
-            behavior: "smooth",
-            block: "center"
-        });
-    });
-
-document.getElementById("closeHostLogin")
-    .addEventListener("click", () => {
-        hostLogin.classList.add("hidden");
-    });
-
-document.getElementById("hostLoginForm")
-    .addEventListener("submit", function(event) {
-
-        event.preventDefault();
-
-        const entered = document
-            .getElementById("hostPassword")
-            .value;
-
-        if (entered === HOST_PASSWORD) {
-
-            hostLogin.classList.add("hidden");
-            hostPanel.classList.remove("hidden");
-
-            document.getElementById("hostPassword").value = "";
-
-            createHostSettings();
-
-            hostPanel.scrollIntoView({
-                behavior: "smooth"
-            });
-
-        } else {
-
-            document.getElementById("hostLoginMessage").textContent =
-                "❌ Incorrect host password.";
-        }
-    });
-
-document.getElementById("closeHostPanel")
-    .addEventListener("click", () => {
-        hostPanel.classList.add("hidden");
-    });
-
-/* ------------------------------------------
-   13. HOST CLUE SETTINGS
------------------------------------------- */
-
-function createHostSettings() {
-    const settings = document.getElementById("hostClueSettings");
-
-    settings.innerHTML = "";
-
-    for (let i = 0; i < 14; i++) {
-
-        const item = document.createElement("div");
-
-        item.className = "host-clue-setting";
-
-        const heading = document.createElement("h4");
-        heading.textContent = `CLUE ${i + 1}`;
-
-        const input = document.createElement("input");
-
-        input.type = "text";
-        input.id = `location-${i}`;
-        input.placeholder = "Enter the hiding place";
-        input.value = locations[i];
-
-        item.appendChild(heading);
-        item.appendChild(input);
-
-        settings.appendChild(item);
-    }
-}
-
-/* ------------------------------------------
-   14. SAVE HIDING PLACES
------------------------------------------- */
-
-document.getElementById("saveLocations")
-    .addEventListener("click", () => {
-
-        for (let i = 0; i < 14; i++) {
-            const input = document.getElementById(`location-${i}`);
-
-            if (input) {
-                locations[i] = input.value.trim();
-            }
-        }
-
-        saveLocations();
-
-        alert("💖 Your hiding places have been saved!");
-    });
-
-/* ------------------------------------------
-   15. UPLOAD PHOTOS
------------------------------------------- */
-
-document.getElementById("photoUpload")
-    .addEventListener("change", function() {
-
-        const files = Array.from(this.files || []);
-
-        photos.forEach(photo => {
-            URL.revokeObjectURL(photo);
-        });
-
-        photos = files
-            .filter(file => file.type.startsWith("image/"))
-            .map(file => URL.createObjectURL(file));
-
-        currentPhoto = 0;
-
-        document.getElementById("uploadStatus").textContent =
-            `${photos.length} photo(s) selected!`;
-
-        showPhoto();
-    });
-
-/* ------------------------------------------
-   16. DISPLAY PHOTO
------------------------------------------- */
-
-function showPhoto() {
-    if (!photos.length) {
-
-        photoStage.innerHTML = `
-            <p class="empty-movie">
-                Upload your family photos in Host Setup first.
-            </p>
-        `;
-
-        photoCounter.textContent = "0 / 0";
-
-        return;
-    }
-
-    if (currentPhoto < 0) {
-        currentPhoto = photos.length - 1;
-    }
-
-    if (currentPhoto >= photos.length) {
-        currentPhoto = 0;
-    }
-
-    photoStage.innerHTML = "";
-
-    const img = document.createElement("img");
-
-    img.src = photos[currentPhoto];
-    img.alt = `Anniversary memory ${currentPhoto + 1}`;
-
-    photoStage.appendChild(img);
-
-    photoCounter.textContent =
-        `${currentPhoto + 1} / ${photos.length}`;
-}
-
-/* ------------------------------------------
-   17. MOVIE CONTROLS
------------------------------------------- */
-
-function stopMovie() {
-    if (movieTimer) {
-        clearInterval(movieTimer);
-        movieTimer = null;
-    }
-}
-
-function nextPhoto() {
-    if (!photos.length) return;
-
-    currentPhoto++;
-    showPhoto();
-}
-
-function previousPhoto() {
-    if (!photos.length) return;
-
-    currentPhoto--;
-    showPhoto();
-}
-
-document.getElementById("nextPhoto")
-    .addEventListener("click", nextPhoto);
-
-document.getElementById("previousPhoto")
-    .addEventListener("click", previousPhoto);
-
-document.getElementById("playMovie")
-    .addEventListener("click", () => {
-
-        if (!photos.length) {
-            alert("Please upload photos first!");
-            return;
-        }
-
-        stopMovie();
-
-        showPhoto();
-
-        movieTimer = setInterval(() => {
-            nextPhoto();
-        }, 4000);
-    });
-
-document.getElementById("pauseMovie")
-    .addEventListener("click", stopMovie);
-
-document.getElementById("previewMovie")
-    .addEventListener("click", () => {
-
-        hostPanel.classList.add("hidden");
-        movieSection.classList.remove("hidden");
-
-        movieSection.scrollIntoView({
-            behavior: "smooth"
-        });
-
-        showPhoto();
-    });
-
-/* ------------------------------------------
-   18. ORIGINAL LOVE MUSIC
-   Generated instrumental melody
------------------------------------------- */
-
-const melody = [
-    [261.63, 329.63, 392.00],
-    [293.66, 349.23, 440.00],
-    [220.00, 261.63, 329.63],
-    [196.00, 246.94, 293.66],
-    [261.63, 329.63, 392.00],
-    [349.23, 440.00, 523.25],
-    [293.66, 369.99, 440.00],
-    [261.63, 329.63, 392.00]
-];
-
-function playNote(frequency, startTime, duration, volume) {
-    if (!audioContext) return;
-
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-
-    oscillator.type = "sine";
-    oscillator.frequency.value = frequency;
-
-    gain.gain.setValueAtTime(0.0001, startTime);
-
-    gain.gain.exponentialRampToValueAtTime(
-        volume,
-        startTime + 0.12
-    );
-
-    gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        startTime + duration
-    );
-
-    oscillator.connect(gain);
-    gain.connect(audioContext.destination);
-
-    oscillator.start(startTime);
-    oscillator.stop(startTime + duration + 0.05);
-}
-
-function playMusicBar() {
-    if (!musicPlaying || !audioContext) return;
-
-    const chord = melody[musicStep % melody.length];
-
-    const now = audioContext.currentTime;
-
-    chord.forEach((frequency, index) => {
-        playNote(
-            frequency,
-            now + index * 0.035,
-            2.5,
-            0.055
-        );
-    });
-
-    playNote(
-        chord[1] * 2,
-        now + 0.7,
-        1.5,
-        0.025
-    );
-
-    musicStep++;
-
-    musicTimer = setTimeout(playMusicBar, 2500);
-}
-
-async function toggleMusic() {
-    const button = document.getElementById("musicButton");
-    const status = document.getElementById("musicStatus");
-
-    if (!audioContext) {
-        const AudioContextClass =
-            window.AudioContext || window.webkitAudioContext;
-
-        if (!AudioContextClass) {
-            status.textContent = "Audio is not supported in this browser.";
-            return;
-        }
-
-        audioContext = new AudioContextClass();
-    }
-
-    if (audioContext.state === "suspended") {
-        await audioContext.resume();
-    }
-
-    if (musicPlaying) {
-
-        musicPlaying = false;
-        clearTimeout(musicTimer);
-
-        button.textContent = "🎵 PLAY LOVE MUSIC";
-        status.textContent = "Music is paused";
-
+  movieTimer = setInterval(() => {
+    if (currentPhoto < photos.length - 1) {
+      currentPhoto++;
+      renderPhoto();
     } else {
-
-        musicPlaying = true;
-
-        button.textContent = "⏸ PAUSE LOVE MUSIC";
-        status.textContent = "♪ Playing original love music";
-
-        playMusicBar();
+      endMovie();
     }
+  }, 4500);
 }
 
-document.getElementById("musicButton")
-    .addEventListener("click", toggleMusic);
+$("playMovie")?.addEventListener("click", playMovie);
 
-/* ------------------------------------------
-   19. FLOATING HEARTS
------------------------------------------- */
+$("pauseMovie")?.addEventListener("click", () => {
+  stopMovieTimer();
+  moviePlaying = false;
+  movieAudio.pause();
+});
 
-function createHeart() {
-    const container = document.getElementById("floatingHearts");
+function showManualPhoto() {
+  if (moviePlaying) {
+    stopMovieTimer();
+    moviePlaying = false;
+    movieAudio.pause();
+  }
 
-    const heart = document.createElement("span");
-
-    heart.className = "heart";
-    heart.textContent = "♥";
-
-    heart.style.left = Math.random() * 100 + "%";
-    heart.style.fontSize = (12 + Math.random() * 25) + "px";
-    heart.style.animationDuration = (6 + Math.random() * 6) + "s";
-
-    container.appendChild(heart);
-
-    setTimeout(() => {
-        heart.remove();
-    }, 12000);
+  hide($("movieEnding"));
+  hide($("lastGift"));
+  renderPhoto();
 }
 
-setInterval(createHeart, 800);
+$("nextPhoto")?.addEventListener("click", showManualPhoto);
+$("previousPhoto")?.addEventListener("click", showManualPhoto);
 
-/* ------------------------------------------
-   20. START WEBSITE
------------------------------------------- */
+/* =========================================
+   INITIAL SETUP
+========================================= */
 
-createClues();
+renderClues();
+renderPhoto();
 
-console.log("💖 LOVE & CARE - 11th Anniversary Edition loaded!");
