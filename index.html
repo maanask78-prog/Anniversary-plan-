@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOVE & CARE | 13th Anniversary</title>
+
+    <!-- CSS FILE -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- BACKGROUND EFFECTS -->
+    <div class="background-glow"></div>
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <!-- MAIN WEBSITE -->
+    <main class="container">
+
+        <header class="main-header">
+            <p class="small-heading">A SPECIAL CELEBRATION</p>
+            <h1>LOVE <span>&</span> CARE</h1>
+            <h2>13 Years of Togetherness ❤️</h2>
+            <p class="subtitle">
+                A little surprise, made with lots of love.
+            </p>
+        </header>
+
+        <!-- MUSIC PLAYER -->
+        <section class="music-player">
+            <button id="musicButton" class="action-button">
+                🎵 Play Love Music
+            </button>
+            <p id="musicStatus">Music is paused</p>
+        </section>
+
+        <!-- TREASURE HUNT -->
+        <section class="treasure-section">
+
+            <h2 class="section-title">THE TREASURE HUNT</h2>
+            <p class="section-description">
+                Solve the clues one by one to discover your surprises!
+            </p>
+
+            <div class="clue-grid" id="clueGrid">
+
+                <!-- JavaScript will create all 14 clue cards here -->
+
+            </div>
+
+        </section>
+
+        <!-- CLUE PASSWORD PANEL -->
+        <section class="panel hidden" id="passwordPanel">
+
+            <button class="close-button" id="closePassword">✕</button>
+
+            <h2 id="passwordTitle">ENTER THE PASSWORD</h2>
+
+            <p id="passwordDescription">
+                Enter the password written on your clue card.
+            </p>
+
+            <input
+                type="password"
+                id="cluePassword"
+                placeholder="Enter password"
+                autocomplete="off"
+            >
+
+            <button class="action-button" id="submitPassword">
+                UNLOCK CLUE 🔐
+            </button>
+
+            <p id="passwordMessage"></p>
+
+        </section>
+
+        <!-- HIDING PLACE REVEAL -->
+        <section class="panel hidden" id="locationPanel">
+
+            <h2>🎉 CLUE UNLOCKED!</h2>
+
+            <p id="locationMessage"></p>
+
+            <p class="tap-again">
+                Tap the same clue number again to continue.
+            </p>
+
+            <button class="action-button" id="backToClues">
+                BACK TO CLUES
+            </button>
+
+        </section>
+
+        <!-- FINAL MOVIE PASSCODE -->
+        <section class="panel hidden" id="movieGate">
+
+            <h2>💖 THE FINAL SURPRISE 💖</h2>
+
+            <p>Your final surprise is waiting!</p>
+
+            <h3>MOVIE PASSWORD</h3>
+
+            <input
+                type="password"
+                id="moviePassword"
+                placeholder="Enter movie password"
+                autocomplete="off"
+            >
+
+            <button class="action-button" id="unlockMovie">
+                WATCH THE SURPRISE 🎬
+            </button>
+
+            <p id="movieMessage"></p>
+
+        </section>
+
+        <!-- PHOTO MOVIE -->
+        <section class="movie-section hidden" id="movieSection">
+
+            <h2>OUR BEAUTIFUL JOURNEY ❤️</h2>
+
+            <p class="movie-subtitle">
+                13 years. Countless memories. One beautiful story.
+            </p>
+
+            <div class="movie-screen">
+
+                <div id="photoStage">
+                    <p class="empty-movie">
+                        Your beautiful memories will appear here.
+                    </p>
+                </div>
+
+            </div>
+
+            <div class="movie-controls">
+
+                <button class="action-button" id="previousPhoto">
+                    ◀ PREVIOUS
+                </button>
+
+                <button class="action-button" id="playMovie">
+                    ▶ PLAY
+                </button>
+
+                <button class="action-button" id="pauseMovie">
+                    ⏸ PAUSE
+                </button>
+
+                <button class="action-button" id="nextPhoto">
+                    NEXT ▶
+                </button>
+
+            </div>
+
+            <p id="photoCounter">0 / 0</p>
+
+        </section>
+
+        <!-- HOST SETUP -->
+        <footer class="host-footer">
+
+            <button class="host-button" id="openHostSetup">
+                ⚙ HOST SETUP
+            </button>
+
+        </footer>
+
+    </main>
+
+    <!-- HOST LOGIN -->
+    <section class="panel hidden" id="hostLogin">
+
+        <button class="close-button" id="closeHostLogin">✕</button>
+
+        <h2>HOST LOGIN 🔐</h2>
+
+        <p>Enter the host password.</p>
+
+        <input
+            type="password"
+            id="hostPassword"
+            placeholder="Host password"
+            autocomplete="off"
+        >
+
+        <button class="action-button" id="hostLoginButton">
+            ENTER SETUP
+        </button>
+
+        <p id="hostLoginMessage"></p>
+
+    </section>
+
+    <!-- HOST CONTROL PANEL -->
+    <section class="panel hidden" id="hostPanel">
+
+        <button class="close-button" id="closeHostPanel">✕</button>
+
+        <h2>HOST CONTROL CENTER ⚙️</h2>
+
+        <p>Customize your anniversary treasure hunt.</p>
+
+        <div id="hostClueSettings">
+
+            <!-- JavaScript will create the 14 clue settings here -->
+
+        </div>
+
+        <button class="action-button" id="saveLocations">
+            SAVE HIDING PLACES 💾
+        </button>
+
+        <hr>
+
+        <h3>🎬 PHOTO MOVIE MAKER</h3>
+
+        <p>Select the family photos for the movie.</p>
+
+        <input
+            type="file"
+            id="photoUpload"
+            accept="image/*"
+            multiple
+        >
+
+        <p id="uploadStatus">No photos selected yet.</p>
+
+        <button class="action-button" id="previewMovie">
+            PREVIEW MOVIE
+        </button>
+
+    </section>
+
+    <!-- JAVASCRIPT FILE -->
+    <script src="script.js"></script>
+
+</body>
+</html>
